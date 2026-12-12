@@ -59,7 +59,7 @@ module UKPostcode
       if leaf?(node)
         ''
       else
-        segments = node.map { |k, v| k + node_regexp(v) }
+        segments = node.map { |k, v| Regexp.escape(k) + node_regexp(v) }
         if segments.length > 1
           if segments.all? { |s| s.length == 1 }
             '[' + segments.join('') + ']'

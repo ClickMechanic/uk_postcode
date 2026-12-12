@@ -13,6 +13,9 @@ COUNTRIES = {
 tree = UKPostcode::Tree.new.tap { | t|
   CSV.new(ARGF, headers: [:postcode, :country]).each do |row|
     path = row[:postcode].scan(/\S/)
+    unless path.any? && path.all? { |ch| ch.match?(/\A[A-Za-z0-9]\z/) }
+      abort "Refusing postcode with unexpected characters: #{row[:postcode].inspect}"
+    end
     t.insert path, COUNTRIES.fetch(row[:country])
   end
 }.compress
@@ -23,7 +26,9 @@ module UKPostcode
 END
 (COUNTRIES.values - [:northern_ireland]).each do |country|
   regexp = tree.filter(country).regexp
-  puts "    #{country}: #{regexp.inspect},"
+  # A regexp literal would evaluate #{...} when the file loads; a dumped
+  # string passed to Regexp.new cannot.
+  puts "    #{country}: Regexp.new(#{regexp.source.dump}),"
 end
 puts <<END
     northern_ireland: /^BT/
